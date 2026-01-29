@@ -1,0 +1,8 @@
+node_modules/
+descargas/
+*.log
+.DS_Store
+Thumbs.db
+*.zip
+ffmpeg.exe
+ffmpeg

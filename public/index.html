@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kick Downloader</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: rgba(255,255,255,0.05);
+            border-radius: 16px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(83,227,77,0.2);
+        }
+        h1 {
+            color: #53E34D;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        .field {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            color: #aaa;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        input[type="text"], select {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            background: rgba(0,0,0,0.3);
+            color: white;
+            font-size: 16px;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #53E34D;
+        }
+        .duration-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .duration-row input {
+            flex: 1;
+        }
+        .presets {
+            display: flex;
+            gap: 8px;
+        }
+        .preset {
+            padding: 8px 12px;
+            background: rgba(83,227,77,0.1);
+            border: 1px solid rgba(83,227,77,0.3);
+            border-radius: 6px;
+            color: #53E34D;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .preset:hover {
+            background: rgba(83,227,77,0.2);
+        }
+        button.download {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #53E34D 0%, #3db83a 100%);
+            border: none;
+            border-radius: 8px;
+            color: #000;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button.download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(83,227,77,0.3);
+        }
+        button.download:disabled {
+            background: #444;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .info {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(83,227,77,0.1);
+            border-radius: 8px;
+            color: #53E34D;
+            font-size: 14px;
+            text-align: center;
+        }
+        .note {
+            margin-top: 20px;
+            color: #666;
+            font-size: 12px;
+            text-align: center;
+        }
+        #status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            display: none;
+        }
+        #status.loading {
+            display: block;
+            background: rgba(255,193,7,0.1);
+            color: #ffc107;
+        }
+        #status.success {
+            display: block;
+            background: rgba(83,227,77,0.1);
+            color: #53E34D;
+        }
+        #status.error {
+            display: block;
+            background: rgba(244,67,54,0.1);
+            color: #f44336;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Kick Downloader</h1>
+        
+        <div class="field">
+            <label>URL del video de Kick</label>
+            <input type="text" id="url" placeholder="https://kick.com/canal/videos/..." />
+        </div>
+        
+        <div class="field">
+            <label>Calidad</label>
+            <select id="quality">
+                <option value="best">Mejor disponible</option>
+                <option value="1080">1080p</option>
+                <option value="720" selected>720p (recomendado)</option>
+                <option value="480">480p</option>
+                <option value="audio">Solo audio (MP3)</option>
+            </select>
+        </div>
+        
+        <div class="field">
+            <label>Duración (minutos) - dejar vacío para video completo</label>
+            <div class="duration-row">
+                <input type="number" id="duration" placeholder="ej: 60" min="1" />
+                <div class="presets">
+                    <span class="preset" onclick="setDuration(30)">30m</span>
+                    <span class="preset" onclick="setDuration(60)">1h</span>
+                    <span class="preset" onclick="setDuration(90)">1.5h</span>
+                </div>
+            </div>
+        </div>
+        
+        <button class="download" id="btn" onclick="download()">Descargar</button>
+        
+        <div id="status"></div>
+        
+        <p class="note">
+            Al hacer clic, el navegador te preguntará dónde guardar el archivo.<br>
+            Videos largos pueden tardar varios minutos en iniciar.
+        </p>
+    </div>
+
+    <script>
+        function setDuration(mins) {
+            document.getElementById('duration').value = mins;
+        }
+        
+        function download() {
+            const url = document.getElementById('url').value.trim();
+            const quality = document.getElementById('quality').value;
+            const duration = document.getElementById('duration').value;
+            const status = document.getElementById('status');
+            const btn = document.getElementById('btn');
+            
+            if (!url || !url.includes('kick.com')) {
+                status.className = 'error';
+                status.style.display = 'block';
+                status.textContent = 'Por favor ingresa una URL válida de Kick';
+                return;
+            }
+            
+            // Construir URL de descarga
+            let downloadUrl = `/download-stream?url=${encodeURIComponent(url)}&quality=${quality}`;
+            if (duration) {
+                downloadUrl += `&duration=${duration}`;
+            }
+            
+            status.className = 'loading';
+            status.style.display = 'block';
+            status.textContent = 'Preparando descarga... el navegador te preguntará dónde guardar';
+            btn.disabled = true;
+            
+            // Crear link invisible para iniciar descarga
+            const a = document.createElement('a');
+            a.href = downloadUrl;
+            a.style.display = 'none';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            
+            // Restaurar botón después de un momento
+            setTimeout(() => {
+                status.className = 'success';
+                status.textContent = 'Descarga iniciada. Revisa tu carpeta de descargas.';
+                btn.disabled = false;
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

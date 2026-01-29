@@ -1,0 +1,19 @@
+{
+  "name": "kick-downloader",
+  "version": "3.0.0",
+  "description": "Descarga videos y streams de Kick.com directamente desde tu navegador",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": ["kick", "downloader", "video", "stream", "yt-dlp"],
+  "author": "",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": ""
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
